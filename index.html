@@ -270,6 +270,40 @@ section{display:grid;gap:14px}
 .spk{padding:0 6px 0 0}.spk .end{right:2px}
 @media (max-width:640px){.stats{gap:12px}.stat{padding:16px}.stat .tile-top,.tile-top{grid-template-columns:minmax(0,1fr)}}
 .stat{grid-template-columns:minmax(0,1fr)}.stat>*{min-width:0}.stat .st{white-space:normal;max-width:100%}  /* long status chips wrap inside the card */
+/* Annotated curve with moment carousel */
+.slbl text{paint-order:stroke;stroke:var(--surface);stroke-width:5px;stroke-linejoin:round}
+.slbl .st{font-size:13.5px;font-weight:600;fill:var(--fg)}
+.slbl .sm{font-family:var(--font-mono);font-size:11.5px;fill:var(--muted)}
+.slbl .sv{font-weight:600;fill:var(--fg)}
+.slbl.on .st,.slbl.on .sv{fill:var(--accent)}
+.stc-chart .leader{stroke:var(--muted);stroke-width:1;opacity:.7}
+.stc-chart svg{display:block;width:100%;height:auto;overflow:visible}
+.stc-chart .pt{cursor:pointer;outline:none}
+.stc-chart .pt:focus-visible .mk{stroke-width:5}
+.stc{position:relative;margin-top:14px}
+.stc .cards{position:relative;margin:0;padding:0;list-style:none;overflow:hidden;height:220px;touch-action:pan-y}
+.stc .mc{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;position:absolute;top:50%;left:50%;width:var(--cw,300px);transition:transform .5s ease,opacity .5s ease,box-shadow .5s ease}
+.stc .mc.side{cursor:pointer}.stc .mc.side:hover{border-color:var(--accent)}
+.stc .mc.mid{box-shadow:0 10px 28px rgba(0,0,0,.18);border-color:var(--accent)}
+.stc .mc .when{font-family:var(--font-mono);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.stc .mc .when span{color:var(--muted);margin-left:6px;text-transform:none;letter-spacing:0}
+.stc .mc .tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--accent-soft);color:var(--fg)}
+.stc .mc h4{margin:6px 0 4px;font-size:1rem;font-weight:600}
+.stc .mc p{margin:0;color:var(--muted)}
+.stc .ctl{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+.stc .nav{display:flex;gap:8px}
+.stc .ctl button{min-width:44px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font:inherit;font-weight:500;font-size:.85rem}
+.stc .ctl button:hover{border-color:var(--accent)}
+.stc .ctl button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.stc .ctl svg{width:18px;height:18px}
+.stc .pp{padding:0 14px;gap:6px}
+.stc .dots{display:flex;flex-wrap:wrap;justify-content:center;margin:0;padding:0;list-style:none}
+.stc .dots button{min-width:28px;min-height:44px;border:0;background:transparent;padding:0;cursor:pointer}
+.stc .dots button::before{content:"";display:block;width:8px;height:8px;margin:auto;border-radius:50%;background:var(--line);transition:width .2s,background .2s}
+.stc .dots button[aria-current="true"]::before{width:20px;border-radius:4px;background:var(--accent)}
+.stc .count{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (max-width:480px){.stc .dots{display:none}}
+@media (prefers-reduced-motion:reduce){.stc .mc,.stc .dots button::before{transition:none}}
 </style>
 </head>
 <body>
@@ -545,6 +579,15 @@ document.getElementById('tiles').innerHTML=TILES.map(t=>`<div class="stat" tabin
 /* ---------- Cards ---------- */
 const table=(head,rows)=>`<details class="data"><summary>See data</summary><table><thead><tr>${head.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></details>`;
 const swarmTable=sw=>table(['Tier','Roles','Average match'],[true,false].map(t=>{const g=sw.filter(s=>s.t1===t);return [t?'Tier 1':'Tier 2',g.length,Math.round(g.reduce((a,s)=>a+s.m,0)/g.length)+'%']}));
+/* Annotated curve with moment carousel: sample data */
+const STORY=[
+ {iso:'2024-11-15',d:'Nov 2024',ago:'13 months ago',v:6.2,t:'New manager starts',x:'A steady start. The team is cautious but open to the change in leadership.',pl:'below'},
+ {iso:'2025-02-15',d:'Feb 2025',ago:'10 months ago',v:7.1,t:'Hybrid policy agreed',x:'Two office days a week, set by the team. The first real lift in the score.',pl:'above'},
+ {iso:'2025-05-15',d:'May 2025',ago:'7 months ago',v:4.3,t:'Restructure announced',x:'Roles merged and two people leave. Uncertainty pulls the score down hard.',pl:'right',tag:'Lowest point'},
+ {iso:'2025-07-15',d:'Jul 2025',ago:'5 months ago',v:5.8,t:'Pulse survey actions',x:'Three survey actions delivered in six weeks. Trust starts to come back.',pl:'above'},
+ {iso:'2025-10-15',d:'Oct 2025',ago:'2 months ago',v:6.4,t:'Career paths launched',x:'Clear steps to the next level for every role. Steady, not spectacular.',pl:'below'},
+ {iso:'2025-12-10',d:'Dec 2025',ago:'This month',v:7.6,t:'Year-end recognition',x:'Peer awards and a team day. The highest score of the year.',pl:'topleft',tag:'Now'}
+];
 const CARDS=[
  {id:'step',title:'Builds over time',hl:'<b>17</b> builds',replay:true,
   legend:'',
@@ -646,6 +689,10 @@ const CARDS=[
   legend:MULTI.map((m,i)=>`<span><i style="--c:var(--c${i+1});border-radius:50%"></i>${m.n}</span>`).join(''),
   cap:'<b>Rule shown:</b> hexagonal dot swarm. One dot per run, packed on a hex grid from the centre out, the same dot size in both swarms, so the bigger swarm is the bigger total. The largest category fills the middle; the rest take a wedge each, clockwise from the top. Categories fade in one after another; click to replay. Totals sit under each swarm; exact counts are in the hover and the data table. From the KPI token report.',
   data:table(['Category','Weeks 1 to 4','Weeks 5 to 8'],MULTI.map((m,i)=>[m.n,HEXRUNS[0][i],HEXRUNS[1][i]]))}
+ ,{id:'story',title:'Team engagement over 13 months, with what happened at each turn',hl:'<b>4.3</b> to <b>7.6</b> out of 10',wide:true,
+  legend:'<span><i style="--c:var(--accent);border-radius:50%"></i>Moment</span><span>Highlighted marker is the card in the middle</span>',
+  cap:'<b>Rule shown:</b> annotated curve with a moment carousel. A smooth curve (monotone, so it never overshoots a real value) through a handful of moments on a 0 to 10 scale, with time along the bottom. Each moment is labelled on the chart; on a phone the labels give way to the carousel. The carousel shows three cards with the middle one larger, moves on every 5 seconds and loops, and pauses on hover, focus or the Pause button (off by default for reduced motion). The marker for the middle card lights up, and tapping a marker brings its card to the middle. Same carousel as the Company Briefs page. Labels are placed automatically: each tries 8 spots around its marker and keeps the one that clears the line, the other markers and the labels already placed, with a thin leader line when it sits further out.',
+  data:table(['Month','Moment','Score'],STORY.map(m=>[m.d,m.t,m.v]))}
 ];
 const XCARDS=[
  {id:'radial',title:'Job search goals this month',hl:'<b>1 of 7</b> complete',replay:true,wide:true,
@@ -670,7 +717,7 @@ const XCARDS=[
   data:table(['Tool','Group','Builds'],TOOLS.slice().sort((a,b)=>b[2]-a[2]).map(t=>[t[0],t[1],t[2]]))}
 ];
 /* Chart type name for each card title; the card's own title becomes the line under it */
-const TYPE={step:'Running total',bars:'Sorted bar chart',bullet:'KPI bars with target',line:'Two-series line chart',stack:'Stacked column chart',heat:'Heatmap',div:'Diverging bar chart',barbell:'Barbell chart',mix:'Single stacked bar',ring:'Progress rings',nest:'Before and after rings',multi:'Small multiples',bubble:'Bubble chart',sun:'Sunburst',sankey:'Sankey diagram',bridge:'Bridge (waterfall) chart',pareto:'Pareto chart',tree:'Driver tree',bands:'Banded bullet chart',path:'Actual against required path',control:'Control chart',slope:'Slope chart',lolli:'Lollipop chart',bees:'Beeswarm',hex:'Hexagonal dot swarm',radial:'Radial bar chart',swarm:'Dot swarm (tight)',swarm2:'Dot swarm (loose)',map:'Dot map',cluster:'Grouped bubble cluster'};
+const TYPE={step:'Running total',bars:'Sorted bar chart',bullet:'KPI bars with target',line:'Two-series line chart',stack:'Stacked column chart',heat:'Heatmap',div:'Diverging bar chart',barbell:'Barbell chart',mix:'Single stacked bar',ring:'Progress rings',nest:'Before and after rings',multi:'Small multiples',bubble:'Bubble chart',sun:'Sunburst',sankey:'Sankey diagram',bridge:'Bridge (waterfall) chart',pareto:'Pareto chart',tree:'Driver tree',bands:'Banded bullet chart',path:'Actual against required path',control:'Control chart',slope:'Slope chart',lolli:'Lollipop chart',bees:'Beeswarm',hex:'Hexagonal dot swarm',radial:'Radial bar chart',swarm:'Dot swarm (tight)',swarm2:'Dot swarm (loose)',map:'Dot map',cluster:'Grouped bubble cluster',story:'Annotated curve with moment carousel'};
 const cardHTML=c=>`<article class="card${c.wide?' wide':''}" id="card-${c.id}" aria-labelledby="t-${c.id}">
  <div class="card-head"><h3 id="t-${c.id}">${TYPE[c.id]||c.title}</h3><span class="hl">${c.hl}</span></div>
  ${TYPE[c.id]?`<p class="card-sub">${c.title}</p>`:''}
@@ -1142,6 +1189,90 @@ R.hex=el=>{
     const mine=spots.slice(0,c[order[0]]).concat(spots.slice(c[order[0]],tot).sort((p,q)=>ang(p)-ang(q)));let at=0,svg='';
     order.forEach((k,j)=>{const n=c[k];if(!n)return;svg+=`<g class="fade" style="--d:${j*0.15}s;fill:var(--c${k+1})" data-tip="<b>${MULTI[k].n}</b><div class='tr'><span>${lab}</span><b>${n} runs</b></div>">`+mine.slice(at,at+n).map(([x,y])=>`<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r=".42"/>`).join('')+'</g>';at+=n});
     return `<figure><svg viewBox="${(-edge).toFixed(2)} ${(-edge).toFixed(2)} ${(2*edge).toFixed(2)} ${(2*edge).toFixed(2)}" role="img" aria-label="${lab}: ${tot} skill runs">${svg}</svg><figcaption><b>${lab}</b>${tot} runs</figcaption></figure>`}).join('')+'</div>';
+};
+
+/* Label placer: tries 8 spots around each point at 3 distances and keeps the one that
+   stays inside the plot and clears the line, the markers and the labels already placed.
+   Far labels get a thin leader line back to their marker. */
+function placeLabels(svg,items,path,B,obst){
+  var NS='http://www.w3.org/2000/svg',pts=[];
+  if(path){var L=path.getTotalLength();for(var d=0;d<=L;d+=4){var q=path.getPointAtLength(d);pts.push([q.x,q.y])}}
+  var placed=(obst||[]).slice();
+  items.forEach(function(it){placed.push({x:it.x-10,y:it.y-10,w:20,h:20})});
+  var C=[[0,-1],[0,1],[1,-1],[-1,-1],[1,1],[-1,1],[1,0],[-1,0]];
+  items.forEach(function(it){
+    var bb=it.g.getBBox(),w=bb.width+10,h=bb.height+6,gap=12,best=null;
+    [1,2,3.2].forEach(function(f,fi){C.forEach(function(c,ci){
+      var cx=it.x+c[0]*(w/2+gap*f),cy=it.y+c[1]*(h/2+gap*f),r={x:cx-w/2,y:cy-h/2,w:w,h:h},sc=fi*25+ci*1.5;
+      sc+=(Math.max(0,B.l-r.x)+Math.max(0,r.x+r.w-B.r)+Math.max(0,B.t-r.y)+Math.max(0,r.y+r.h-B.b))*60;
+      placed.forEach(function(p){var ix=Math.max(0,Math.min(r.x+r.w,p.x+p.w)-Math.max(r.x,p.x)),iy=Math.max(0,Math.min(r.y+r.h,p.y+p.h)-Math.max(r.y,p.y));sc+=ix*iy*2});
+      pts.forEach(function(q){if(q[0]>r.x&&q[0]<r.x+r.w&&q[1]>r.y&&q[1]<r.y+r.h)sc+=30});
+      if(!best||sc<best.sc)best={sc:sc,r:r,cx:cx,cy:cy}})});
+    it.g.setAttribute('transform','translate('+(best.cx-(bb.x+bb.width/2)).toFixed(1)+','+(best.cy-(bb.y+bb.height/2)).toFixed(1)+')');
+    placed.push(best.r);
+    var ex=Math.max(best.r.x,Math.min(best.r.x+best.r.w,it.x)),ey=Math.max(best.r.y,Math.min(best.r.y+best.r.h,it.y)),dd=Math.hypot(ex-it.x,ey-it.y);
+    if(dd>gap*1.8){var ln=document.createElementNS(NS,'line'),ux=(ex-it.x)/dd,uy=(ey-it.y)/dd;
+      ln.setAttribute('x1',(it.x+ux*10).toFixed(1));ln.setAttribute('y1',(it.y+uy*10).toFixed(1));ln.setAttribute('x2',ex.toFixed(1));ln.setAttribute('y2',ey.toFixed(1));
+      ln.setAttribute('class','leader');it.g.parentNode.insertBefore(ln,it.g)}
+  });
+}
+/* Annotated curve with moment carousel */
+R.story=el=>{
+  if(el.dataset.done)return;el.dataset.done=1;
+  el.innerHTML='<div class="stc-chart"></div><div class="stc" role="region" aria-roledescription="carousel" aria-label="Moments"><ul class="cards" aria-live="off"></ul><div class="ctl"><button type="button" class="pp"></button><ul class="dots" aria-label="Choose a moment"></ul><span class="count" aria-hidden="true"></span><div class="nav"><button type="button" class="pv" aria-label="Earlier moment"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="nx" aria-label="Later moment"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div></div>';
+  const host=el.querySelector('.stc-chart'),car=el.querySelector('.stc'),track=car.querySelector('.cards'),dotsEl=car.querySelector('.dots'),countEl=car.querySelector('.count'),pp=car.querySelector('.pp');
+  const P=STORY,n=P.length,SIDE=.82,red=matchMedia('(prefers-reduced-motion: reduce)').matches,t0=Date.parse('2024-10-20'),t1=Date.parse('2025-12-31');
+  let cur=n-1,timer=null,hov=false,foc=false,paused=red,drawn=false;
+  const PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Pause',PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg>Play';
+  const wrapT=(s,k)=>{const L=[''];s.split(' ').forEach(w=>{if((L[L.length-1]+' '+w).trim().length>k)L.push(w);else L[L.length-1]=(L[L.length-1]+' '+w).trim()});return L};
+  function mono(q){const m=q.length,dx=[],sl=[],t=[];for(let i=0;i<m-1;i++){dx[i]=q[i+1][0]-q[i][0];sl[i]=(q[i+1][1]-q[i][1])/dx[i]}
+    t[0]=sl[0];t[m-1]=sl[m-2];for(let i=1;i<m-1;i++)t[i]=sl[i-1]*sl[i]<=0?0:3*(dx[i-1]+dx[i])/((2*dx[i]+dx[i-1])/sl[i-1]+(dx[i]+2*dx[i-1])/sl[i]);
+    let d=`M${q[0][0]} ${q[0][1]}`;for(let i=0;i<m-1;i++){const h=dx[i]/3;d+=` C${q[i][0]+h} ${q[i][1]+t[i]*h} ${q[i+1][0]-h} ${q[i+1][1]-t[i+1]*h} ${q[i+1][0]} ${q[i+1][1]}`}return d}
+  function draw(){
+    const w=host.clientWidth||600,nar=w<560,h=nar?260:320,m={l:34,r:nar?12:20,t:24,b:34},sel=cur;
+    const X=iso=>m.l+(Date.parse(iso)-t0)/(t1-t0)*(w-m.l-m.r),Y=v=>m.t+(10-v)/10*(h-m.t-m.b);
+    let s=svgOpen(w,h,'Team engagement out of 10: '+P.map(p=>`${p.d} ${p.v}, ${p.t}`).join('; '))+yGrid(m,w,Y,[0,2,4,6,8,10]);
+    ['2024-11-01','2025-02-01','2025-05-01','2025-08-01','2025-11-01'].forEach(iso=>{const d=new Date(iso);s+=`<text class="ax" x="${X(iso)}" y="${h-10}" text-anchor="middle">${d.toLocaleString('en-AU',{month:'short'})} ${String(d.getFullYear()).slice(2)}</text>`});
+    s+=`<path class="stc-line" d="${mono(P.map(p=>[X(p.iso),Y(p.v)]))}" style="fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linecap:round"/>`;
+    P.forEach((p,i)=>{const x=X(p.iso),y=Y(p.v),on=i===sel;
+      let g=`<g class="pt" tabindex="0" role="button" data-i="${i}" aria-label="${esc(p.d+', '+p.v+' out of 10: '+p.t)}"><circle cx="${x}" cy="${y}" r="16" fill="transparent"/>`;
+      if(on)g+=`<circle cx="${x}" cy="${y}" r="15" style="fill:var(--accent)" opacity=".2"/><circle cx="${x}" cy="${y}" r="12" style="fill:none;stroke:var(--accent)" stroke-width="2.5"/>`;
+      g+=`<circle class="mk" cx="${x}" cy="${y}" r="6" style="fill:var(--surface);stroke:var(--accent)" stroke-width="3"/>`;
+      g+=`<g class="slbl${on?' on':''}">`+(nar?`<text x="0" y="0" text-anchor="middle" class="sv">${p.v}</text>`:
+        wrapT(p.t,20).map((l,j)=>`<text x="0" y="${j*16}" text-anchor="middle" class="st">${esc(l)}</text>`).join('')+`<text x="0" y="${wrapT(p.t,20).length*16+1}" text-anchor="middle" class="sm"><tspan class="sv">${p.v}</tspan> · ${esc(p.d)}${p.tag?' · '+esc(p.tag):''}</text>`)+'</g>';
+      s+=g+'</g>'});
+    host.innerHTML=s+'</svg>';
+    const svgEl=host.querySelector('svg');placeLabels(svgEl,[...host.querySelectorAll('.pt')].map((g,i)=>({x:X(P[i].iso),y:Y(P[i].v),g:g.querySelector('.slbl')})),host.querySelector('.stc-line'),{l:m.l,r:w-m.r,t:2,b:h-m.b},[]);
+    host.querySelectorAll('.pt').forEach(g=>{const go=()=>{show(+g.dataset.i);sync()};g.addEventListener('click',go);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})});
+    if(!red&&!drawn){drawn=true;const ln=host.querySelector('.stc-line'),L=ln.getTotalLength();ln.style.strokeDasharray=L;ln.style.strokeDashoffset=L;ln.getBoundingClientRect();ln.style.transition='stroke-dashoffset 1.4s ease';ln.style.strokeDashoffset=0}
+  }
+  P.forEach((p,i)=>{const c=document.createElement('li');c.className='mc';c.setAttribute('aria-roledescription','slide');c.setAttribute('aria-label',(i+1)+' of '+n);
+    c.innerHTML=`<div class="when">${esc(p.d)}<span>${esc(p.ago)}</span>${p.tag?`<span class="tag">${esc(p.tag)}</span>`:''}</div><h4>${esc(p.t)}</h4><p>${esc(p.x)} Score <b>${p.v}</b> out of 10.</p>`;track.appendChild(c)});
+  const cards=[...track.children];
+  function layout(){const w=track.clientWidth;if(!w)return;const cw=Math.round(w<600?w*.72:Math.min(420,(w/2-24-2)/(.5+SIDE)));track.style.setProperty('--cw',cw+'px');
+    cards.forEach(c=>c.style.height='auto');const hh=Math.max(...cards.map(c=>c.offsetHeight));cards.forEach(c=>c.style.height=hh+'px');track.style.height=(hh+24)+'px';place()}
+  function place(){const cw=parseFloat(track.style.getPropertyValue('--cw'))||300,gap=track.clientWidth<600?10:24,sh=cw/2+cw*SIDE/2+gap;
+    cards.forEach((c,i)=>{let off=((i-cur)%n+n)%n;if(off>n/2)off-=n;const vis=Math.abs(off)<=1,x=(off<-1?-2:off>1?2:off)*sh;
+      c.style.transform=`translate(calc(-50% + ${x}px),-50%) scale(${off===0?1:SIDE})`;c.style.opacity=vis?(off===0?1:.6):0;c.style.zIndex=off===0?2:1;c.style.visibility=vis?'visible':'hidden';
+      c.classList.toggle('mid',off===0);c.classList.toggle('side',vis&&off!==0);c.dataset.off=off;
+      if(off===0){c.removeAttribute('inert');c.removeAttribute('aria-hidden')}else{c.setAttribute('inert','');c.setAttribute('aria-hidden','true')}});
+    dotsEl.innerHTML=P.map((p,i)=>`<li><button type="button" data-i="${i}" aria-label="Show ${esc(p.d+': '+p.t)}"${i===cur?' aria-current="true"':''}></button></li>`).join('');
+    countEl.textContent=(cur+1)+' of '+n;draw()}
+  function show(i){cur=((i%n)+n)%n;place()}
+  const running=()=>!paused&&!hov&&!foc&&!document.hidden;
+  function sync(){clearInterval(timer);timer=null;if(running())timer=setInterval(()=>show(cur+1),5000);track.setAttribute('aria-live',running()?'off':'polite');pp.innerHTML=paused?PLAY:PAUSE;pp.setAttribute('aria-label',paused?'Start auto-rotation':'Pause auto-rotation')}
+  pp.addEventListener('click',()=>{paused=!paused;sync()});
+  car.querySelector('.pv').addEventListener('click',()=>{show(cur-1);sync()});car.querySelector('.nx').addEventListener('click',()=>{show(cur+1);sync()});
+  dotsEl.addEventListener('click',e=>{const t=e.target.closest('button[data-i]');if(t){show(+t.dataset.i);sync()}});
+  let swiped=false,sx=null;
+  track.addEventListener('click',e=>{if(swiped){swiped=false;return}if(e.target.closest('.mc.mid'))return;cards.forEach(c=>{if(!c.classList.contains('side'))return;const r=c.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){show(cur+(+c.dataset.off));sync()}})});
+  car.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){show(cur-1);e.preventDefault()}else if(e.key==='ArrowRight'){show(cur+1);e.preventDefault()}});
+  track.addEventListener('pointerdown',e=>{sx=e.clientX});track.addEventListener('pointerup',e=>{if(sx===null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>40){swiped=true;show(cur+(dx<0?1:-1));sync()}});
+  [el].forEach(x=>{x.addEventListener('mouseenter',()=>{hov=true;sync()});x.addEventListener('mouseleave',()=>{hov=false;sync()});x.addEventListener('focusin',()=>{foc=true;sync()});x.addEventListener('focusout',e=>{if(!x.contains(e.relatedTarget)){foc=false;sync()}})});
+  document.addEventListener('visibilitychange',sync);
+  let lw=0;new ResizeObserver(()=>{if(el.clientWidth!==lw){lw=el.clientWidth;layout()}}).observe(el);
+  el._anim=()=>{drawn=false;draw()};
+  layout();sync();
 };
 
 /* ---------- Render, resize, play on first view, click to replay ---------- */
